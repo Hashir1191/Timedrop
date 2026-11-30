@@ -119,3 +119,13 @@ export type OperationsAuditEvent = {
   changed_fields:string[];
   created_at:string;
 };
+
+export type MerchantPickup = {
+ id:number; parcel_id:number; tracking_number:string; recipient_name:string;
+ merchant_id:number; merchant_name:string; partner_id:number|null; partner_name:string|null;
+ pickup_date:string; window_start:string; window_end:string;
+ pickup_address:string; pickup_city:string; pickup_state:string; pickup_pincode:string;
+ status:"requested"|"assigned"|"accepted"|"declined"|"collected"|"cancelled";
+ merchant_note:string|null; partner_note:string|null; requested_at:string;
+ assigned_at:string|null; collected_at:string|null;
+};
