@@ -1,0 +1,22 @@
+import { useEffect, useState } from "react";
+import { CalendarClock, RefreshCw, Truck } from "lucide-react";
+import { assignMerchantPickup, getDeliveryPartners, getOperationsPickups } from "../api";
+import { useAuth } from "../auth";
+import type { DeliveryPartner, MerchantPickup } from "../types";
+const label=(s:string)=>s.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
+export default function PickupOperations(){
+ const {token}=useAuth();const [items,setItems]=useState<MerchantPickup[]>([]);const [partners,setPartners]=useState<DeliveryPartner[]>([]);
+ const [selected,setSelected]=useState<Record<number,string>>({});const [loading,setLoading]=useState(true);const [busy,setBusy]=useState<number|null>(null);const [error,setError]=useState("");const [notice,setNotice]=useState("");
+ async function refresh(){if(!token)return;setLoading(true);setError("");try{const [a,b]=await Promise.all([getOperationsPickups(token),getDeliveryPartners(token)]);setItems(a);setPartners(b.filter(p=>p.is_active&&p.is_available));}catch(e){setError(e instanceof Error?e.message:"Unable to load pickup queue.");}finally{setLoading(false);}}
+ useEffect(()=>{void refresh();},[token]);
+ async function assign(item:MerchantPickup){if(!token)return;const partner=selected[item.id];if(!partner)return;setBusy(item.id);setError("");setNotice("");try{await assignMerchantPickup(token,item.id,Number(partner));setNotice("Delivery partner assigned to "+item.tracking_number+".");await refresh();}catch(e){setError(e instanceof Error?e.message:"Unable to assign partner.");}finally{setBusy(null);}}
+ const pending=items.filter(x=>["requested","declined"].includes(x.status)).length;
+ return <div className="pickup-page"><div className="page-heading"><div><div className="eyebrow">OPERATIONS CONTROL</div><h1>Merchant pickup queue</h1><p>Review collection requests and assign available delivery partners.</p></div><button className="secondary-button" onClick={()=>void refresh()} disabled={loading}><RefreshCw size={14}/> Refresh queue</button></div>
+  <div className="pickup-ops-summary motion-enter"><div><span>Open requests</span><strong>{pending}</strong></div><div><span>Assigned / accepted</span><strong>{items.filter(x=>["assigned","accepted"].includes(x.status)).length}</strong></div><div><span>Collected</span><strong>{items.filter(x=>x.status==="collected").length}</strong></div><div><span>Available partners</span><strong>{partners.length}</strong></div></div>
+  {error&&<div className="alert-error" role="alert">{error}</div>}{notice&&<div className="merchant-review-notice" role="status">{notice}</div>}
+  <section className="panel pickup-ops-list"><div className="pickup-section-heading"><span className="pickup-step-number"><Truck size={16}/></span><div><h2>All pickup requests</h2><p>Assignments are restricted to active and available partners.</p></div></div>
+   {loading?<div className="pickup-empty"><span className="pickup-skeleton"/></div>:!items.length?<div className="pickup-empty"><CalendarClock size={25}/><strong>No pickup requests</strong><span>New merchant requests will appear here.</span></div>:
+    <div className="pickup-ops-table-wrap"><table className="pickup-ops-table"><thead><tr><th>SHIPMENT / MERCHANT</th><th>COLLECTION WINDOW</th><th>ADDRESS</th><th>STATUS</th><th>ASSIGNMENT</th></tr></thead><tbody>{items.map(item=><tr key={item.id}><td><strong>{item.tracking_number}</strong><small>{item.merchant_name} · {item.recipient_name}</small></td><td>{new Date(item.pickup_date+"T00:00:00").toLocaleDateString("en-IN",{day:"2-digit",month:"short"})}<small>{item.window_start.slice(0,5)}–{item.window_end.slice(0,5)}</small></td><td>{item.pickup_address}<small>{item.pickup_city}, {item.pickup_state} {item.pickup_pincode}</small></td><td><span className={`pickup-status pickup-status-${item.status}`}>{label(item.status)}</span></td><td>{["requested","declined"].includes(item.status)?<div className="pickup-assign-control"><select aria-label={"Partner for "+item.tracking_number} value={selected[item.id]||""} onChange={e=>setSelected(v=>({...v,[item.id]:e.target.value}))}><option value="">Select partner</option>{partners.map(p=><option key={p.id} value={p.id}>{p.full_name} · {p.vehicle_type}</option>)}</select><button className="primary-button" disabled={!selected[item.id]||busy===item.id} onClick={()=>void assign(item)}>{busy===item.id?"Assigning…":"Assign"}</button></div>:<span className="pickup-partner-name">{item.partner_name||"—"}</span>}</td></tr>)}</tbody></table></div>}
+  </section>
+ </div>;
+}
