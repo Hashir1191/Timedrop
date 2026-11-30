@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useState } from "react";
+import { type FormEvent, useCallback, useContext, useEffect, useState } from "react";
 import { CalendarClock, Check, Clock3, MapPin, Package, RefreshCw, Truck, X } from "lucide-react";
 import { AuthContext } from "../auth";
 import {
@@ -50,7 +50,7 @@ export default function PickupManagement() {
 
   useEffect(() => { void load(); },[load]);
 
-  async function createRequest(event: React.FormEvent) {
+  async function createRequest(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
     try {
       await requestMerchantPickup(token,{parcel_id:Number(parcelId),pickup_date:pickupDate,window_start:start,window_end:end});
