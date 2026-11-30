@@ -2,7 +2,7 @@ from datetime import date, datetime, time, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field, model_validator
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.audit import record_operations_audit
@@ -149,6 +149,12 @@ def assign_pickup(pickup_id: int, data: PickupAssign, db: Session = Depends(get_
     partner_user = db.get(User, partner.user_id) if partner else None
     if partner is None or partner_user is None or not partner_user.is_active or not partner.is_available:
         raise HTTPException(status_code=409, detail="Select an active, available delivery partner.")
+    active_pickups = db.scalar(select(func.count(MerchantPickupRequest.id)).where(
+        MerchantPickupRequest.partner_id == partner.id,
+        MerchantPickupRequest.status.in_(("assigned", "accepted")),
+    )) or 0
+    if active_pickups >= partner.max_active_assignments:
+        raise HTTPException(status_code=409, detail="This partner has reached their active pickup capacity.")
     old_status = item.status
     item.partner_id = partner.id
     item.status = "assigned"
