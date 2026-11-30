@@ -3,7 +3,7 @@ import { CheckCircle2, Clock3, MapPin, RefreshCw, Truck } from "lucide-react";
 import { confirmPartnerPickupCollection, decidePartnerPickup, getPartnerPickups } from "../api";
 import { useAuth } from "../auth";
 import type { MerchantPickup } from "../types";
-const label=(s:string)=>s.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
+const label=(s:string)=>s.replace(/_/g," ").replace(/\b\w/g,(c:string)=>c.toUpperCase());
 export default function PartnerPickups(){
  const {token}=useAuth();const [items,setItems]=useState<MerchantPickup[]>([]);const [loading,setLoading]=useState(true);const [busy,setBusy]=useState<number|null>(null);const [error,setError]=useState("");const [notice,setNotice]=useState("");
  async function refresh(){if(!token)return;setLoading(true);setError("");try{setItems(await getPartnerPickups(token));}catch(e){setError(e instanceof Error?e.message:"Unable to load assigned pickups.");}finally{setLoading(false);}}
