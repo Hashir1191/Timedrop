@@ -307,3 +307,17 @@ export type OperationsSystemHealth = {
 };
 export const getOperationsSystemHealth=(token:string)=>
  request<OperationsSystemHealth>("/operations/system-health",token);
+
+export const getMerchantPickups=(token:string)=>request<import("./types").MerchantPickup[]>("/pickups/merchant",token);
+export const requestMerchantPickup=(token:string,data:{parcel_id:number;pickup_date:string;window_start:string;window_end:string;merchant_note?:string})=>
+ request<import("./types").MerchantPickup>("/pickups",token,{method:"POST",body:JSON.stringify(data)});
+export const cancelMerchantPickup=(token:string,id:number)=>
+ request<import("./types").MerchantPickup>(`/pickups/${id}/cancel`,token,{method:"POST"});
+export const getOperationsPickups=(token:string)=>request<import("./types").MerchantPickup[]>("/pickups/operations",token);
+export const assignMerchantPickup=(token:string,id:number,partner_id:number)=>
+ request<import("./types").MerchantPickup>(`/pickups/${id}/assign`,token,{method:"POST",body:JSON.stringify({partner_id})});
+export const getPartnerPickups=(token:string)=>request<import("./types").MerchantPickup[]>("/pickups/partner",token);
+export const decidePartnerPickup=(token:string,id:number,decision:"accept"|"decline",note?:string)=>
+ request<import("./types").MerchantPickup>(`/pickups/${id}/decision`,token,{method:"POST",body:JSON.stringify({decision,note})});
+export const confirmPartnerPickupCollection=(token:string,id:number)=>
+ request<import("./types").MerchantPickup>(`/pickups/${id}/collect`,token,{method:"POST"});
