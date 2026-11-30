@@ -107,7 +107,7 @@ def test_merchant_pickup_assignment_and_collection_lifecycle(client):
         assert parcel.status == "picked_up"
         custody = db.scalars(select(ParcelCustodyEvent).where(ParcelCustodyEvent.parcel_id == parcel_id)).all()
         assert len(custody) == 1
-        assert custody[0].event_type == "merchant_pickup_collected"
+        assert custody[0].event_type == "merchant_pickup"
     finally:
         db.close()
 
