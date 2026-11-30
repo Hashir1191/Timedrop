@@ -103,7 +103,7 @@ export default function PickupManagement() {
       {loading ? <div className="empty-state">Loading pickup requests…</div> : items.length===0 ? <div className="empty-state"><Package size={24}/><h3>No pickup requests yet</h3><p>New merchant collection requests will appear here.</p></div> : items.map(item=><article key={item.id} style={{background:"var(--surface, white)",border:"1px solid var(--border,#e5eaf1)",borderRadius:16,padding:18,display:"grid",gap:12}}>
         <div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}>
           <div><strong>{item.tracking_number}</strong><div style={{color:"var(--muted,#718096)",fontSize:13}}>{item.recipient_name} · {role!=="merchant"?item.merchant_name:"Your shipment"}</div></div>
-          <span className="status-badge">{item.status.replaceAll("_"," ")}</span>
+          <span className="status-badge">{item.status.replace(/_/g," ")}</span>
         </div>
         <div style={{display:"flex",gap:18,flexWrap:"wrap",fontSize:13,color:"var(--muted,#718096)"}}>
           <span><CalendarClock size={14} style={{verticalAlign:"middle"}}/> {item.pickup_date}</span>
