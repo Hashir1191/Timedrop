@@ -3,7 +3,7 @@ import { CalendarClock, RefreshCw, Truck } from "lucide-react";
 import { assignMerchantPickup, getDeliveryPartners, getOperationsPickups } from "../api";
 import { useAuth } from "../auth";
 import type { DeliveryPartner, MerchantPickup } from "../types";
-const label=(s:string)=>s.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
+const label=(s:string)=>s.replace(/_/g," ").replace(/\b\w/g,(c:string)=>c.toUpperCase());
 export default function PickupOperations(){
  const {token}=useAuth();const [items,setItems]=useState<MerchantPickup[]>([]);const [partners,setPartners]=useState<DeliveryPartner[]>([]);
  const [selected,setSelected]=useState<Record<number,string>>({});const [loading,setLoading]=useState(true);const [busy,setBusy]=useState<number|null>(null);const [error,setError]=useState("");const [notice,setNotice]=useState("");
