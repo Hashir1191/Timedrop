@@ -442,3 +442,29 @@ class ParcelCustodyEvent(Base):
     handed_to: Mapped[str | None] = mapped_column(String(120), nullable=True)
     note: Mapped[str | None] = mapped_column(String(500), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+
+
+class MerchantPickupRequest(Base):
+    """Merchant collection request with an auditable assignment lifecycle."""
+
+    __tablename__ = "merchant_pickup_requests"
+    __table_args__ = (UniqueConstraint("parcel_id", name="uq_merchant_pickup_parcel"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    parcel_id: Mapped[int] = mapped_column(ForeignKey("parcels.id", ondelete="CASCADE"), nullable=False, index=True)
+    merchant_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    partner_id: Mapped[int | None] = mapped_column(ForeignKey("delivery_partners.id", ondelete="SET NULL"), nullable=True, index=True)
+    pickup_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
+    window_start: Mapped[time] = mapped_column(Time, nullable=False)
+    window_end: Mapped[time] = mapped_column(Time, nullable=False)
+    pickup_address: Mapped[str] = mapped_column(String(255), nullable=False)
+    pickup_city: Mapped[str] = mapped_column(String(100), nullable=False)
+    pickup_state: Mapped[str] = mapped_column(String(100), nullable=False)
+    pickup_pincode: Mapped[str] = mapped_column(String(6), nullable=False)
+    status: Mapped[str] = mapped_column(String(24), default="requested", nullable=False, index=True)
+    partner_note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    requested_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+    assigned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    responded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    collected_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc), nullable=False)
