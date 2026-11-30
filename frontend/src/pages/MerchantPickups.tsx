@@ -8,7 +8,7 @@ function localDate(days=0) {
  const value=new Date();value.setDate(value.getDate()+days);
  return [value.getFullYear(),String(value.getMonth()+1).padStart(2,"0"),String(value.getDate()).padStart(2,"0")].join("-");
 }
-const statusLabel=(status:string)=>status.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
+const statusLabel=(status:string)=>status.replace(/_/g," ").replace(/\b\w/g,(c:string)=>c.toUpperCase());
 
 export default function MerchantPickups(){
  const {token}=useAuth();
