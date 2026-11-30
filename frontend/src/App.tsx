@@ -20,6 +20,9 @@ import DeliveryPartners from "./pages/DeliveryPartners";
 import PartnerDashboard from "./pages/PartnerDashboard";
 import MerchantDashboard from "./pages/MerchantDashboard";
 import MerchantShipments from "./pages/MerchantShipments";
+import MerchantPickups from "./pages/MerchantPickups";
+import PickupOperations from "./pages/PickupOperations";
+import PartnerPickups from "./pages/PartnerPickups";
 import PhoneSettings from "./pages/PhoneSettings";
 import Intake from "./pages/Intake";
 import WarehousePage from "./pages/Warehouse";
@@ -64,11 +67,11 @@ export default function App() {
     <Route path="/merchant/apply" element={auth.user ? <Navigate to="/" replace /> : <MerchantApply />} />
     {auth.user ? <Route path="/" element={authenticatedLayout}>
       {role === "admin" ? <>
-        <Route index element={<Dashboard />} /><Route path="parcels" element={<Parcels />} /><Route path="slots" element={<Slots />} /><Route path="bookings" element={<Bookings />} /><Route path="delivery-partners" element={<DeliveryPartners />} /><Route path="intake" element={<Intake />} /><Route path="warehouse" element={<WarehousePage />} /><Route path="analytics" element={<Analytics />} /><Route path="phone-settings" element={<PhoneSettings />} /><Route path="service-areas" element={<ServiceAreas />} /><Route path="blackout-dates" element={<BlackoutDates />} /><Route path="audit-log" element={<AuditLog />} /><Route path="notification-queue" element={<NotificationQueue />} /><Route path="system-health" element={<SystemHealth />} /><Route path="support" element={<SupportInbox />} /><Route path="merchant-applications" element={<MerchantApplications />} />
+        <Route index element={<Dashboard />} /><Route path="pickups" element={<PickupOperations />} /><Route path="parcels" element={<Parcels />} /><Route path="slots" element={<Slots />} /><Route path="bookings" element={<Bookings />} /><Route path="delivery-partners" element={<DeliveryPartners />} /><Route path="intake" element={<Intake />} /><Route path="warehouse" element={<WarehousePage />} /><Route path="analytics" element={<Analytics />} /><Route path="phone-settings" element={<PhoneSettings />} /><Route path="service-areas" element={<ServiceAreas />} /><Route path="blackout-dates" element={<BlackoutDates />} /><Route path="audit-log" element={<AuditLog />} /><Route path="notification-queue" element={<NotificationQueue />} /><Route path="system-health" element={<SystemHealth />} /><Route path="support" element={<SupportInbox />} /><Route path="merchant-applications" element={<MerchantApplications />} />
       </> : role === "delivery_partner" ? <>
-        <Route index element={<PartnerDashboard />} /><Route path="phone-settings" element={<PhoneSettings />} /><Route path="availability" element={<PartnerAvailability />} />
+        <Route index element={<PartnerDashboard />} /><Route path="pickups" element={<PartnerPickups />} /><Route path="phone-settings" element={<PhoneSettings />} /><Route path="availability" element={<PartnerAvailability />} />
       </> : role === "merchant" ? <>
-        <Route index element={<MerchantDashboard />} /><Route path="shipments" element={<MerchantShipments />} /><Route path="new-shipment" element={<NewParcel />} /><Route path="phone-settings" element={<PhoneSettings />} />
+        <Route index element={<MerchantDashboard />} /><Route path="pickups" element={<MerchantPickups />} /><Route path="shipments" element={<MerchantShipments />} /><Route path="new-shipment" element={<NewParcel />} /><Route path="phone-settings" element={<PhoneSettings />} />
       </> : <>
         <Route index element={<CustomerDashboard />} /><Route path="my-parcels" element={<CustomerParcels />} /><Route path="new-parcel" element={<NewParcel />} /><Route path="schedule/:parcelId" element={<ScheduleParcel />} /><Route path="phone-settings" element={<PhoneSettings />} /><Route path="support" element={<SupportCenter />} />
       </>}</Route> : <Route path="/" element={<LandingPage />} />
