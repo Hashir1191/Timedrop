@@ -223,7 +223,7 @@ def respond_to_pickup(
             parcel.status = "picked_up"
         application = db.scalar(select(MerchantApplication).where(MerchantApplication.user_id == item.merchant_id))
         db.add(ParcelCustodyEvent(
-            parcel_id=item.parcel_id, actor_id=user.id, event_type="merchant_pickup_collected",
+            parcel_id=item.parcel_id, actor_id=user.id, event_type="merchant_pickup",
             package_condition="received", received_from=application.contact_name if application else "Merchant",
             handed_to=user.full_name, note=(data.note or "Merchant pickup confirmed")[:500],
         ))
