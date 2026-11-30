@@ -48,7 +48,7 @@ def login(client, email, password):
 def create_approved_merchant(client, email="merchant-pickup@example.com"):
     submitted = client.post("/api/v1/merchant-applications", json={
         "email": email, "full_name": "Pickup Merchant", "password": "StrongMerchantPassword123!",
-        "phone_number": "+919876543211", "business_name": "Pickup Store", "business_type": "Retail",
+        "phone_number": "+919876543"+("211" if email.startswith("merchant-pickup") else "212"), "business_name": "Pickup Store", "business_type": "Retail",
         "pickup_address": "12 Market Road", "pickup_city": "Prayagraj",
         "pickup_state": "Uttar Pradesh", "pickup_pincode": "211001",
     })
