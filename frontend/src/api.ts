@@ -307,3 +307,22 @@ export type OperationsSystemHealth = {
 };
 export const getOperationsSystemHealth=(token:string)=>
  request<OperationsSystemHealth>("/operations/system-health",token);
+
+
+export type MerchantPickup = {
+ id:number; parcel_id:number; tracking_number:string; recipient_name:string; merchant_id:number;
+ merchant_name:string; partner_id:number|null; partner_name:string|null; pickup_date:string;
+ window_start:string; window_end:string; pickup_address:string; pickup_city:string; pickup_state:string;
+ pickup_pincode:string; status:"requested"|"assigned"|"accepted"|"declined"|"collected"|"cancelled";
+ partner_note:string|null; requested_at:string; assigned_at:string|null; responded_at:string|null; collected_at:string|null;
+};
+export const getMerchantPickups=(token:string)=>request<MerchantPickup[]>("/merchant/pickups",token);
+export const requestMerchantPickup=(token:string,data:{parcel_id:number;pickup_date:string;window_start:string;window_end:string})=>
+ request<MerchantPickup>("/merchant/pickups",token,{method:"POST",body:JSON.stringify(data)});
+export const getOperationsPickups=(token:string,status="")=>
+ request<MerchantPickup[]>("/operations/pickups"+(status?"?pickup_status="+encodeURIComponent(status):""),token);
+export const assignMerchantPickup=(token:string,pickupId:number,partnerId:number)=>
+ request<MerchantPickup>("/operations/pickups/"+pickupId+"/assign",token,{method:"POST",body:JSON.stringify({partner_id:partnerId})});
+export const getPartnerPickups=(token:string)=>request<MerchantPickup[]>("/partner/pickups",token);
+export const respondToMerchantPickup=(token:string,pickupId:number,action:"accept"|"decline"|"collected",note="")=>
+ request<MerchantPickup>("/partner/pickups/"+pickupId+"/response",token,{method:"POST",body:JSON.stringify({action,note})});
