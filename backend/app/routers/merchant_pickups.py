@@ -94,27 +94,39 @@ def create_merchant_pickup(data: PickupRequestCreate, db: Session = Depends(get_
     if parcel.status not in {"registered", "scheduled"}:
         raise HTTPException(status_code=409, detail="Only registered shipments can be scheduled for pickup.")
     existing = db.scalar(select(MerchantPickupRequest).where(MerchantPickupRequest.parcel_id == parcel.id))
-    if existing:
-        if existing.status in {"declined", "cancelled"}:
-            db.delete(existing)
-            db.flush()
-        else:
-            raise HTTPException(status_code=409, detail="A pickup request already exists for this shipment.")
     application = db.scalar(select(MerchantApplication).where(
         MerchantApplication.user_id == user.id,
         MerchantApplication.status == "approved",
     ))
     if application is None:
         raise HTTPException(status_code=409, detail="Approved merchant pickup details are unavailable.")
-    item = MerchantPickupRequest(
-        parcel_id=parcel.id, merchant_id=user.id, pickup_date=data.pickup_date,
-        window_start=data.window_start, window_end=data.window_end,
-        pickup_address=application.pickup_address, pickup_city=application.pickup_city,
-        pickup_state=application.pickup_state, pickup_pincode=application.pickup_pincode,
-        status="requested",
-    )
-    db.add(item)
-    db.flush()
+    if existing and existing.status not in {"declined", "cancelled"}:
+        raise HTTPException(status_code=409, detail="A pickup request already exists for this shipment.")
+    if existing:
+        item = existing
+        item.pickup_date = data.pickup_date
+        item.window_start = data.window_start
+        item.window_end = data.window_end
+        item.pickup_address = application.pickup_address
+        item.pickup_city = application.pickup_city
+        item.pickup_state = application.pickup_state
+        item.pickup_pincode = application.pickup_pincode
+        item.partner_id = None
+        item.partner_note = None
+        item.status = "requested"
+        item.assigned_at = None
+        item.responded_at = None
+        item.collected_at = None
+    else:
+        item = MerchantPickupRequest(
+            parcel_id=parcel.id, merchant_id=user.id, pickup_date=data.pickup_date,
+            window_start=data.window_start, window_end=data.window_end,
+            pickup_address=application.pickup_address, pickup_city=application.pickup_city,
+            pickup_state=application.pickup_state, pickup_pincode=application.pickup_pincode,
+            status="requested",
+        )
+        db.add(item)
+        db.flush()
     record_operations_audit(db, actor_id=user.id, action="merchant_pickup.requested",
         entity_type="merchant_pickup", entity_id=item.id,
         summary=f"Pickup requested for shipment {parcel.tracking_number}",
@@ -209,9 +221,10 @@ def respond_to_pickup(
         item.collected_at = now
         if parcel:
             parcel.status = "picked_up"
+        application = db.scalar(select(MerchantApplication).where(MerchantApplication.user_id == item.merchant_id))
         db.add(ParcelCustodyEvent(
             parcel_id=item.parcel_id, actor_id=user.id, event_type="merchant_pickup_collected",
-            package_condition="received", received_from=item.merchant_name if hasattr(item, "merchant_name") else "Merchant",
+            package_condition="received", received_from=application.contact_name if application else "Merchant",
             handed_to=user.full_name, note=(data.note or "Merchant pickup confirmed")[:500],
         ))
     item.partner_note = data.note
