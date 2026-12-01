@@ -1,0 +1,56 @@
+/* TimeDrop Emerald Green identity — consistent application-wide theme */
+:root{--td-brand:#079b65;--td-brand-strong:#06794f;--td-brand-soft:#e6f7ef;--td-canvas:#f3f8f6;--td-line:#dfece6;--td-ink:#102b22;--td-muted:#71877c;--td-shadow:0 8px 26px rgba(12,64,43,.055);--td-shadow-hover:0 14px 34px rgba(12,64,43,.11)}
+body{background:#f3f8f6;color:#102b22}
+.td-workspace{--td-ink:#102b22;--td-muted:#71877c;--td-line:#deebe5;--td-blue:#079b65;--td-sidebar:#042d22;background:#f3f8f6}
+.td-workspace-sidebar{background:radial-gradient(ellipse at 0 0,rgba(13,174,111,.18),transparent 44%),linear-gradient(165deg,#063a2b 0%,#042e23 64%,#03251d 100%);border-right:1px solid #ffffff12}
+.td-workspace-brand{border-bottom-color:#ffffff18}
+.td-workspace-brand .brand-logo{width:180px;max-width:100%;max-height:39px}
+.td-workspace-context{background:rgba(0,178,112,.09);border-color:rgba(88,230,169,.19)}
+.td-context-indicator{background:#35d99b;box-shadow:0 0 0 4px #35d99b22}
+.td-workspace-link{color:#b7d0c5}
+.td-workspace-link:hover{background:#ffffff0c;color:#fff}
+.td-workspace-link.is-active{background:linear-gradient(100deg,#08a86c,#078b5c);border-color:#36d69a55;box-shadow:inset 3px 0 #8af0c2,0 7px 18px #001d1533;color:#fff}
+.td-workspace-link.is-active svg:first-child{color:#e2fff1}
+.td-link-chevron{color:#d6ffeb}
+.td-sidebar-promise{background:#ffffff08;border-color:#ffffff17}
+.td-sidebar-promise>span{color:#8ce9bf;background:#0c694c}
+.td-workspace-version{color:#7eaa97}
+.td-workspace-topbar{background:#ffffffed;border-bottom-color:#e2eee8}
+.td-topbar-heading>span{color:#13875d}
+.td-topbar-heading strong{color:#142d23}
+.td-secure-label{border-color:#dcece4;color:#527364}
+.td-secure-label i{background:#17b978;box-shadow:0 0 0 3px #17b97820}
+.td-user-avatar{background:linear-gradient(145deg,#dff8eb,#c9f1dd);color:#08784f}
+.td-user-chip strong{color:#19382b}
+.td-signout:hover,.td-mobile-trigger:hover{background:#eaf7f0;color:#08794f}
+.td-workspace-content{color:#142d23}
+.operations-hero{background:radial-gradient(circle at 82% 24%,rgba(30,220,144,.20),transparent 26%),linear-gradient(115deg,#043729 0%,#07523b 58%,#087b50 100%);box-shadow:0 18px 42px rgba(4,62,41,.15)}
+.operations-hero h1 span{color:#65e6ae}
+.operations-hero-kicker{color:#a6e8c8}
+.operations-hero p{color:#d0e8dc}
+.operations-hero-primary{background:linear-gradient(135deg,#12c982,#07975f);box-shadow:0 7px 18px #00a96b35;color:#fff}
+.operations-hero-primary:hover{background:linear-gradient(135deg,#22d891,#078a58)}
+.operations-hero-secondary{color:#173b2c;background:#fff;border-color:#e5f1ea}
+.operations-hero-refresh{border-color:#ffffff42;background:#ffffff0c;color:#effff6}
+.operations-hero-package{border-color:#8de7bd55;background:#ffffff13}
+.operations-orbit{border-color:#2bd89542}
+.operations-floating-stat{background:#063e2fce;border-color:#7de4b45c}
+.operations-hero-foot{border-top-color:#ffffff20;color:#c0e2d0}
+.operations-metric,.stat-card,.panel,.operations-metric{border-color:#e1ece6;box-shadow:0 8px 26px rgba(12,64,43,.055)}
+.operations-metric-icon.green{background:#e2f7ed;color:#078b59}
+.operations-panel-kicker{color:#13885d}
+.primary-button{background:linear-gradient(135deg,#10b978,#078b59);box-shadow:0 5px 13px #079b652e}
+.primary-button:hover{background:linear-gradient(135deg,#0da86d,#06794f)}
+.secondary-button{border-color:#dcebe3;color:#426a58}
+.text-link,.tracking{color:#078e5b}
+.nav-link.active{background:linear-gradient(100deg,#0aa66a,#078b59);border-color:#42d59c55;box-shadow:inset 3px 0 #9bf0c9}
+.nav-link.active svg{color:#e2fff1}
+.brand-logo{filter:none}
+.status-registered{background:#edf5f0;color:#547966}
+.status-scheduled{background:#f0edff;color:#7960c8}
+.status-out_for_delivery{background:#fff3e1;color:#c18222}
+.status-delivered{background:#e4f7ec;color:#168553}
+.live-ops-tracking{color:#078e5b}
+.live-ops-dot.live{background:#16b978;box-shadow:0 0 0 4px #16b97820}
+.live-ops-status.live{background:#e4f7ec;color:#138553}
+@media(max-width:700px){.td-workspace-sidebar{background:linear-gradient(165deg,#063a2b,#03251d)}}
