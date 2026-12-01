@@ -18,7 +18,7 @@ export default function WorkspaceShell({ role, links, footer }: { role: string; 
   return <div className={`td-workspace td-workspace-${role}`}>
     <button className="td-mobile-scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)} data-open={mobileOpen} />
     <aside className={`td-workspace-sidebar ${mobileOpen ? "is-open" : ""}`}>
-      <div className="td-workspace-brand"><BrandLogo className="brand-logo" /><button className="td-mobile-close" onClick={() => setMobileOpen(false)} aria-label="Close menu"><X size={19}/></button></div>
+      <div className="td-workspace-brand"><BrandLogo variant={role === "admin" ? "emerald" : "full"} className="brand-logo" /><button className="td-mobile-close" onClick={() => setMobileOpen(false)} aria-label="Close menu"><X size={19}/></button></div>
       <div className="td-workspace-context"><span className="td-context-indicator"/><div><small>YOUR WORKSPACE</small><strong>{role === "admin" ? "Operations control" : role === "merchant" ? "Merchant studio" : role === "delivery_partner" ? "Partner hub" : "Personal deliveries"}</strong></div></div>
       <nav className="td-workspace-nav" aria-label={`${role} navigation`}>
         <span className="td-nav-caption">MENU</span>
