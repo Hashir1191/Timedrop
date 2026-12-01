@@ -129,3 +129,11 @@ export type MerchantPickup = {
  merchant_note:string|null; partner_note:string|null; requested_at:string;
  assigned_at:string|null; collected_at:string|null;
 };
+
+export type OperationsLiveDelivery = {
+  assignment_id:number; parcel_id:number; tracking_number:string; recipient_name:string;
+  destination:string; partner_name:string;
+  location_status:"live"|"stale"|"awaiting_location";
+  latitude:number|null; longitude:number|null; accuracy_meters:number|null;
+  recorded_at:string|null; estimated_delivery_start:string|null; estimated_delivery_end:string|null;
+};
