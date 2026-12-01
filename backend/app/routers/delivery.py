@@ -693,6 +693,7 @@ def get_operations_live_tracking(
     ).all()
     now = datetime.now(timezone.utc)
     results = []
+    purged_expired_locations = False
     for assignment in assignments:
         parcel = db.get(Parcel, assignment.parcel_id)
         partner = db.get(DeliveryPartner, assignment.partner_id)
@@ -708,6 +709,7 @@ def get_operations_live_tracking(
             recorded_at = recorded_at.replace(tzinfo=timezone.utc)
         if recorded_at is not None and (now - recorded_at).total_seconds() > 24 * 60 * 60:
             db.delete(latest)
+            purged_expired_locations = True
             latest = None
             recorded_at = None
         is_live = bool(recorded_at and (now - recorded_at).total_seconds() <= 120)
@@ -726,6 +728,8 @@ def get_operations_live_tracking(
             "estimated_delivery_start": assignment.estimated_delivery_start,
             "estimated_delivery_end": assignment.estimated_delivery_end,
         })
+    if purged_expired_locations:
+        db.commit()
     return results
 
 
