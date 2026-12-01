@@ -651,7 +651,20 @@ def get_customer_live_location(
     recorded_at = latest.recorded_at
     if recorded_at.tzinfo is None:
         recorded_at = recorded_at.replace(tzinfo=timezone.utc)
-    is_live = (datetime.now(timezone.utc) - recorded_at).total_seconds() <= 120
+    age_seconds = (datetime.now(timezone.utc) - recorded_at).total_seconds()
+    if age_seconds > 24 * 60 * 60:
+        # Do not expose or retain a precise position after the telemetry window.
+        db.delete(latest)
+        db.commit()
+        return DeliveryLiveLocationResponse(
+            parcel_id=parcel.id,
+            assignment_id=assignment.id,
+            location_status="awaiting_location",
+            is_live=False,
+            estimated_delivery_start=assignment.estimated_delivery_start,
+            estimated_delivery_end=assignment.estimated_delivery_end,
+        )
+    is_live = age_seconds <= 120
     return DeliveryLiveLocationResponse(
         parcel_id=parcel.id,
         assignment_id=assignment.id,
@@ -693,6 +706,10 @@ def get_operations_live_tracking(
         recorded_at = latest.recorded_at if latest else None
         if recorded_at is not None and recorded_at.tzinfo is None:
             recorded_at = recorded_at.replace(tzinfo=timezone.utc)
+        if recorded_at is not None and (now - recorded_at).total_seconds() > 24 * 60 * 60:
+            db.delete(latest)
+            latest = None
+            recorded_at = None
         is_live = bool(recorded_at and (now - recorded_at).total_seconds() <= 120)
         results.append({
             "assignment_id": assignment.id,
