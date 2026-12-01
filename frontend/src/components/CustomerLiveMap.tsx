@@ -53,11 +53,20 @@ export default function CustomerLiveMap({token,parcelId}:{token:string;parcelId:
   },[token,parcelId]);
 
   useEffect(()=>{
-    void refresh();
-    const interval=window.setInterval(()=>{if(!unavailable)void refresh();},20000);
+    let interval:number|undefined;
+    const startPolling=()=>{
+      if(interval!==undefined)window.clearInterval(interval);
+      if(document.visibilityState!=="visible"||unavailable)return;
+      void refresh();
+      interval=window.setInterval(()=>void refresh(),20000);
+    };
+    const handleVisibility=()=>startPolling();
+    startPolling();
+    document.addEventListener("visibilitychange",handleVisibility);
     return()=>{
       sequence.current+=1;
-      window.clearInterval(interval);
+      if(interval!==undefined)window.clearInterval(interval);
+      document.removeEventListener("visibilitychange",handleVisibility);
     };
   },[refresh,unavailable]);
 
