@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 import secrets
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -594,6 +594,14 @@ def publish_delivery_location(
         if (now - previous).total_seconds() < 5:
             raise HTTPException(status_code=429, detail="Location was updated too recently. Wait a few seconds before sending another update.")
 
+    # GPS telemetry is operational data, not a permanent parcel record.
+    # Keep at most the most recent 24 hours for an active assignment.
+    db.execute(
+        delete(DeliveryLocationUpdate).where(
+            DeliveryLocationUpdate.assignment_id == assignment.id,
+            DeliveryLocationUpdate.recorded_at < now - timedelta(hours=24),
+        )
+    )
     update = DeliveryLocationUpdate(
         assignment_id=assignment.id,
         latitude=data.latitude,
@@ -816,6 +824,9 @@ def update_assignment_status(
     ))
     assignment.failure_reason = data.failure_reason if data.status.value == "failed" else None
     assignment.updated_at = datetime.now(timezone.utc)
+    if data.status.value in {"failed", "delivered"}:
+        # Stop retaining precise GPS telemetry once the active delivery ends.
+        db.execute(delete(DeliveryLocationUpdate).where(DeliveryLocationUpdate.assignment_id == assignment.id))
     parcel = db.get(Parcel, assignment.parcel_id)
     parcel.status = data.status.value
     status_messages = {
@@ -994,6 +1005,8 @@ def confirm_delivery_proof(
     assignment.status = "delivered"
     assignment.delivered_at = now
     assignment.proof_recipient_name = data.recipient_name
+    # Precise location is no longer needed once proof of delivery is confirmed.
+    db.execute(delete(DeliveryLocationUpdate).where(DeliveryLocationUpdate.assignment_id == assignment.id))
     assignment.delivery_code_hash = None
     assignment.delivery_code_expires_at = None
     assignment.delivery_code_attempts = 0
