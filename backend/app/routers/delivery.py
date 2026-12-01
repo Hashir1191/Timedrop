@@ -666,6 +666,52 @@ def get_customer_live_location(
     )
 
 
+@router.get("/operations/live-tracking")
+def get_operations_live_tracking(
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin),
+):
+    """Return current GPS state for active deliveries to authorized operations staff."""
+    assignments = db.scalars(
+        select(DeliveryAssignment)
+        .where(DeliveryAssignment.status == "out_for_delivery")
+        .order_by(DeliveryAssignment.updated_at.desc())
+        .limit(200)
+    ).all()
+    now = datetime.now(timezone.utc)
+    results = []
+    for assignment in assignments:
+        parcel = db.get(Parcel, assignment.parcel_id)
+        partner = db.get(DeliveryPartner, assignment.partner_id)
+        partner_user = db.get(User, partner.user_id) if partner else None
+        latest = db.scalar(
+            select(DeliveryLocationUpdate)
+            .where(DeliveryLocationUpdate.assignment_id == assignment.id)
+            .order_by(DeliveryLocationUpdate.recorded_at.desc(), DeliveryLocationUpdate.id.desc())
+            .limit(1)
+        )
+        recorded_at = latest.recorded_at if latest else None
+        if recorded_at is not None and recorded_at.tzinfo is None:
+            recorded_at = recorded_at.replace(tzinfo=timezone.utc)
+        is_live = bool(recorded_at and (now - recorded_at).total_seconds() <= 120)
+        results.append({
+            "assignment_id": assignment.id,
+            "parcel_id": parcel.id,
+            "tracking_number": parcel.tracking_number,
+            "recipient_name": parcel.recipient_name,
+            "destination": f"{parcel.city}, {parcel.state} · {parcel.pincode}",
+            "partner_name": partner_user.full_name if partner_user else "Unassigned partner",
+            "location_status": "live" if is_live else ("stale" if latest else "awaiting_location"),
+            "latitude": latest.latitude if latest else None,
+            "longitude": latest.longitude if latest else None,
+            "accuracy_meters": latest.accuracy_meters if latest else None,
+            "recorded_at": recorded_at,
+            "estimated_delivery_start": assignment.estimated_delivery_start,
+            "estimated_delivery_end": assignment.estimated_delivery_end,
+        })
+    return results
+
+
 @router.get("/my-tracking", response_model=list[DeliveryAssignmentResponse])
 def my_delivery_tracking(
     db: Session = Depends(get_db),
