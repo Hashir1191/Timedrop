@@ -125,3 +125,31 @@ def test_terminal_delivery_state_deletes_precise_location_telemetry(tracking_set
         assert retained is None
     finally:
         db.close()
+
+
+def test_customer_location_expires_after_24_hour_retention_window(tracking_setup):
+    client, testing_session, ids = tracking_setup
+    customer = auth(client, "tracking-customer@example.com", "StrongCustomerPassword123!")
+
+    db = testing_session()
+    try:
+        location = db.get(DeliveryLocationUpdate, ids["location"])
+        location.recorded_at = datetime.now(timezone.utc).replace(tzinfo=None)
+        from datetime import timedelta
+        location.recorded_at = location.recorded_at - timedelta(hours=25)
+        db.commit()
+    finally:
+        db.close()
+
+    response = client.get(
+        f"/api/v1/delivery/parcels/{ids['parcel']}/live-location", headers=customer
+    )
+    assert response.status_code == 200
+    assert response.json()["location_status"] == "awaiting_location"
+    assert response.json()["latitude"] is None
+
+    db = testing_session()
+    try:
+        assert db.get(DeliveryLocationUpdate, ids["location"]) is None
+    finally:
+        db.close()
