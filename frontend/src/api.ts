@@ -1,4 +1,4 @@
-import type { AdminBooking, Booking, DeliverySlot, Parcel, ParcelCreate, User, DeliveryPartner, DeliveryAssignment, DeliveryEvent, NotificationItem, DeliveryRoutePlan, ParcelTimelineEvent } from "./types";
+import type { AdminBooking, Booking, DeliverySlot, Parcel, ParcelCreate, User, DeliveryPartner, DeliveryAssignment, DeliveryEvent, NotificationItem, DeliveryRoutePlan, ParcelTimelineEvent, OperationsLiveDelivery } from "./types";
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api/v1").replace(/\/+$/, "");
 export const SESSION_EXPIRED_EVENT = "timedrop:session-expired";
@@ -128,6 +128,7 @@ export const getMyAssignments=(token:string)=>request<DeliveryAssignment[]>("/de
 export const getMyTracking=(token:string)=>request<DeliveryAssignment[]>("/delivery/my-tracking",token);
 export const publishDeliveryLocation=(token:string,assignmentId:number,data:{latitude:number;longitude:number;accuracy_meters?:number})=>request<{accepted:boolean;recorded_at:string}>(`/delivery/assignments/${assignmentId}/location`,token,{method:"POST",body:JSON.stringify(data)});
 export const getLiveDeliveryLocation=(token:string,parcelId:number)=>request<import("./types").DeliveryLiveLocation>(`/delivery/parcels/${parcelId}/live-location`,token);
+export const getOperationsLiveTracking=(token:string)=>request<OperationsLiveDelivery[]>("/delivery/operations/live-tracking",token);
 
 export const updateDeliveryEta=(token:string,id:number,data:{estimated_delivery_start:string;estimated_delivery_end:string})=>request<DeliveryAssignment>(`/delivery/assignments/${id}/eta`,token,{method:"PATCH",body:JSON.stringify(data)});
 export const updateAssignmentStatus=(token:string,id:number,data:{status:"accepted"|"out_for_delivery"|"delivered"|"failed";failure_reason?:string})=>request<DeliveryAssignment>(`/delivery/assignments/${id}/status`,token,{method:"PATCH",body:JSON.stringify(data)});

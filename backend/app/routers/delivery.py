@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 import secrets
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -594,6 +594,14 @@ def publish_delivery_location(
         if (now - previous).total_seconds() < 5:
             raise HTTPException(status_code=429, detail="Location was updated too recently. Wait a few seconds before sending another update.")
 
+    # GPS telemetry is operational data, not a permanent parcel record.
+    # Keep at most the most recent 24 hours for an active assignment.
+    db.execute(
+        delete(DeliveryLocationUpdate).where(
+            DeliveryLocationUpdate.assignment_id == assignment.id,
+            DeliveryLocationUpdate.recorded_at < now - timedelta(hours=24),
+        )
+    )
     update = DeliveryLocationUpdate(
         assignment_id=assignment.id,
         latitude=data.latitude,
@@ -643,7 +651,20 @@ def get_customer_live_location(
     recorded_at = latest.recorded_at
     if recorded_at.tzinfo is None:
         recorded_at = recorded_at.replace(tzinfo=timezone.utc)
-    is_live = (datetime.now(timezone.utc) - recorded_at).total_seconds() <= 120
+    age_seconds = (datetime.now(timezone.utc) - recorded_at).total_seconds()
+    if age_seconds > 24 * 60 * 60:
+        # Do not expose or retain a precise position after the telemetry window.
+        db.delete(latest)
+        db.commit()
+        return DeliveryLiveLocationResponse(
+            parcel_id=parcel.id,
+            assignment_id=assignment.id,
+            location_status="awaiting_location",
+            is_live=False,
+            estimated_delivery_start=assignment.estimated_delivery_start,
+            estimated_delivery_end=assignment.estimated_delivery_end,
+        )
+    is_live = age_seconds <= 120
     return DeliveryLiveLocationResponse(
         parcel_id=parcel.id,
         assignment_id=assignment.id,
@@ -656,6 +677,60 @@ def get_customer_live_location(
         estimated_delivery_start=assignment.estimated_delivery_start,
         estimated_delivery_end=assignment.estimated_delivery_end,
     )
+
+
+@router.get("/operations/live-tracking")
+def get_operations_live_tracking(
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin),
+):
+    """Return current GPS state for active deliveries to authorized operations staff."""
+    assignments = db.scalars(
+        select(DeliveryAssignment)
+        .where(DeliveryAssignment.status == "out_for_delivery")
+        .order_by(DeliveryAssignment.updated_at.desc())
+        .limit(200)
+    ).all()
+    now = datetime.now(timezone.utc)
+    results = []
+    purged_expired_locations = False
+    for assignment in assignments:
+        parcel = db.get(Parcel, assignment.parcel_id)
+        partner = db.get(DeliveryPartner, assignment.partner_id)
+        partner_user = db.get(User, partner.user_id) if partner else None
+        latest = db.scalar(
+            select(DeliveryLocationUpdate)
+            .where(DeliveryLocationUpdate.assignment_id == assignment.id)
+            .order_by(DeliveryLocationUpdate.recorded_at.desc(), DeliveryLocationUpdate.id.desc())
+            .limit(1)
+        )
+        recorded_at = latest.recorded_at if latest else None
+        if recorded_at is not None and recorded_at.tzinfo is None:
+            recorded_at = recorded_at.replace(tzinfo=timezone.utc)
+        if recorded_at is not None and (now - recorded_at).total_seconds() > 24 * 60 * 60:
+            db.delete(latest)
+            purged_expired_locations = True
+            latest = None
+            recorded_at = None
+        is_live = bool(recorded_at and (now - recorded_at).total_seconds() <= 120)
+        results.append({
+            "assignment_id": assignment.id,
+            "parcel_id": parcel.id,
+            "tracking_number": parcel.tracking_number,
+            "recipient_name": parcel.recipient_name,
+            "destination": f"{parcel.city}, {parcel.state} · {parcel.pincode}",
+            "partner_name": partner_user.full_name if partner_user else "Unassigned partner",
+            "location_status": "live" if is_live else ("stale" if latest else "awaiting_location"),
+            "latitude": latest.latitude if latest else None,
+            "longitude": latest.longitude if latest else None,
+            "accuracy_meters": latest.accuracy_meters if latest else None,
+            "recorded_at": recorded_at,
+            "estimated_delivery_start": assignment.estimated_delivery_start,
+            "estimated_delivery_end": assignment.estimated_delivery_end,
+        })
+    if purged_expired_locations:
+        db.commit()
+    return results
 
 
 @router.get("/my-tracking", response_model=list[DeliveryAssignmentResponse])
@@ -816,6 +891,9 @@ def update_assignment_status(
     ))
     assignment.failure_reason = data.failure_reason if data.status.value == "failed" else None
     assignment.updated_at = datetime.now(timezone.utc)
+    if data.status.value in {"failed", "delivered"}:
+        # Stop retaining precise GPS telemetry once the active delivery ends.
+        db.execute(delete(DeliveryLocationUpdate).where(DeliveryLocationUpdate.assignment_id == assignment.id))
     parcel = db.get(Parcel, assignment.parcel_id)
     parcel.status = data.status.value
     status_messages = {
@@ -994,6 +1072,8 @@ def confirm_delivery_proof(
     assignment.status = "delivered"
     assignment.delivered_at = now
     assignment.proof_recipient_name = data.recipient_name
+    # Precise location is no longer needed once proof of delivery is confirmed.
+    db.execute(delete(DeliveryLocationUpdate).where(DeliveryLocationUpdate.assignment_id == assignment.id))
     assignment.delivery_code_hash = None
     assignment.delivery_code_expires_at = None
     assignment.delivery_code_attempts = 0

@@ -35,6 +35,7 @@ import "./merchant-onboarding.css";
 import "./merchant-shipments.css";
 import "./custom-platform-redesign.css";
 import "./world-class-workspace.css";
+import "./emerald-theme.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
