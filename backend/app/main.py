@@ -21,6 +21,7 @@ from app.routers.support import router as support_router
 from app.routers.documents import router as documents_router
 from app.routers.merchant_applications import router as merchant_applications_router, admin_router as merchant_admin_router
 from app.routers.pickups import router as pickups_router
+from app.routers.merchant_workspace import router as merchant_workspace_router
 
 
 @asynccontextmanager
@@ -59,6 +60,7 @@ app.include_router(documents_router)
 app.include_router(merchant_applications_router)
 app.include_router(merchant_admin_router)
 app.include_router(pickups_router)
+app.include_router(merchant_workspace_router)
 
 
 @app.get("/", tags=["General"])
