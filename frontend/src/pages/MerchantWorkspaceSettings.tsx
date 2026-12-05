@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, ChevronDown, CirclePlus, LoaderCircle, MapPin, Package, Plus, Save, Settings2, SlidersHorizontal, Trash2 } from "lucide-react";
+import { Check, LoaderCircle, MapPin, Package, Plus, Save, Settings2, SlidersHorizontal, Trash2 } from "lucide-react";
 import { getMerchantWorkspaceConfig, saveMerchantWorkspaceConfig, type MerchantWorkspaceConfig, type MerchantWorkspaceCustomField, type MerchantWorkspaceLocation } from "../api";
 import { useAuth } from "../auth";
 import "./merchant-workspace-settings.css";
