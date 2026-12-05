@@ -322,3 +322,23 @@ export const decidePartnerPickup=(token:string,id:number,decision:"accept"|"decl
  request<import("./types").MerchantPickup>(`/pickups/${id}/decision`,token,{method:"POST",body:JSON.stringify({decision,note})});
 export const confirmPartnerPickupCollection=(token:string,id:number)=>
  request<import("./types").MerchantPickup>(`/pickups/${id}/collect`,token,{method:"POST"});
+
+
+export type MerchantWorkspaceCustomField = {
+  key: string; label: string; field_type: "text" | "number" | "date" | "select" | "checkbox";
+  required: boolean; options: string[];
+};
+export type MerchantWorkspaceLocation = {
+  name: string; address: string; city: string; state: string; pincode: string; is_default: boolean;
+};
+export type MerchantWorkspaceConfig = {
+  custom_fields: MerchantWorkspaceCustomField[];
+  product_categories: string[];
+  locations: MerchantWorkspaceLocation[];
+  enabled_services: string[];
+  preferences: { email_updates: boolean; sms_updates: boolean; default_package_type: "parcel" | "document" | "box" | "pallet" };
+};
+export const getMerchantWorkspaceConfig = (token: string) =>
+  request<MerchantWorkspaceConfig>("/merchant/workspace-config", token);
+export const saveMerchantWorkspaceConfig = (token: string, config: MerchantWorkspaceConfig) =>
+  request<MerchantWorkspaceConfig>("/merchant/workspace-config", token, { method: "PUT", body: JSON.stringify(config) });
