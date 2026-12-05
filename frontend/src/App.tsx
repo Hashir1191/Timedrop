@@ -22,6 +22,7 @@ import PartnerDashboard from "./pages/PartnerDashboard";
 import MerchantDashboard from "./pages/MerchantDashboard";
 import MerchantShipments from "./pages/MerchantShipments";
 import MerchantPickups from "./pages/MerchantPickups";
+import MerchantWorkspaceSettings from "./pages/MerchantWorkspaceSettings";
 import PickupOperations from "./pages/PickupOperations";
 import PartnerPickups from "./pages/PartnerPickups";
 import PhoneSettings from "./pages/PhoneSettings";
@@ -72,7 +73,7 @@ export default function App() {
       </> : role === "delivery_partner" ? <>
         <Route index element={<PartnerDashboard />} /><Route path="pickups" element={<PartnerPickups />} /><Route path="phone-settings" element={<PhoneSettings />} /><Route path="availability" element={<PartnerAvailability />} />
       </> : role === "merchant" ? <>
-        <Route index element={<MerchantDashboard />} /><Route path="pickups" element={<MerchantPickups />} /><Route path="shipments" element={<MerchantShipments />} /><Route path="new-shipment" element={<NewParcel />} /><Route path="phone-settings" element={<PhoneSettings />} />
+        <Route index element={<MerchantDashboard />} /><Route path="pickups" element={<MerchantPickups />} /><Route path="workspace-settings" element={<MerchantWorkspaceSettings />} /><Route path="shipments" element={<MerchantShipments />} /><Route path="new-shipment" element={<NewParcel />} /><Route path="phone-settings" element={<PhoneSettings />} />
       </> : <>
         <Route index element={<CustomerDashboard />} /><Route path="my-parcels" element={<CustomerParcels />} /><Route path="new-parcel" element={<NewParcel />} /><Route path="schedule/:parcelId" element={<ScheduleParcel />} /><Route path="phone-settings" element={<PhoneSettings />} /><Route path="support" element={<SupportCenter />} />
       </>}</Route> : <Route path="/" element={<LandingPage />} />
