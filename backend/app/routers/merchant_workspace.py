@@ -1,5 +1,4 @@
 from datetime import datetime, timezone
-import re
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -24,7 +23,6 @@ ALLOWED_SERVICES = {
     "standard_delivery", "express_delivery", "same_day_delivery",
     "cash_on_delivery", "prepaid", "fragile_handling", "insurance", "packaging",
 }
-FIELD_TYPES = {"text", "number", "date", "select", "checkbox"}
 
 
 class CustomField(BaseModel):
